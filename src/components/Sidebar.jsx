@@ -7,6 +7,8 @@ import {
   Wallet,
   X,
   Database,
+  LogIn,
+  LogOut,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -24,6 +26,10 @@ export default function Sidebar({
   onClose,
   isDemoMode,
   transactionCount,
+  user,
+  isSupabaseConfigured,
+  onOpenAuthModal,
+  onSignOut,
 }) {
   return (
     <>
@@ -87,14 +93,50 @@ export default function Sidebar({
         <div className="sidebar-footer">
           <div className="sidebar-status-card">
             <div className="status-row">
-              <span className="status-dot" />
-              <span>{isDemoMode ? 'Demo Preview Active' : 'Local Session Only'}</span>
+              <span className={`status-dot ${user ? 'connected' : ''}`} />
+              <span>
+                {user
+                  ? 'Supabase Synced'
+                  : isDemoMode
+                    ? 'Demo Preview Active'
+                    : 'Local Session Only'}
+              </span>
             </div>
             <p className="status-desc">
-              {isDemoMode
-                ? 'Displaying sample INR preview entries. Clear anytime to enter your own records.'
-                : 'Showing your locally entered records. Supabase & Gemini integration pending.'}
+              {user
+                ? `Signed in as ${user.email}. Transactions and budgets sync to Supabase.`
+                : isDemoMode
+                  ? 'Displaying sample INR preview entries. Sign in to sync real records.'
+                  : 'Showing local unsaved entries. Sign in to save to Supabase.'}
             </p>
+            {isSupabaseConfigured && (
+              <div style={{ marginTop: '10px' }}>
+                {user ? (
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    style={{ width: '100%' }}
+                    onClick={onSignOut}
+                  >
+                    <LogOut size={14} />
+                    <span>Sign Out</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    style={{ width: '100%' }}
+                    onClick={() => {
+                      onClose();
+                      onOpenAuthModal();
+                    }}
+                  >
+                    <LogIn size={14} />
+                    <span>Sign In / Sync</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="sidebar-status-card">
@@ -103,7 +145,14 @@ export default function Sidebar({
               <span>Backend Status</span>
             </div>
             <p className="status-desc">
-              Supabase DB: <strong>Not connected</strong>
+              Supabase DB:{' '}
+              <strong>
+                {user
+                  ? 'Connected'
+                  : isSupabaseConfigured
+                    ? 'Ready (Sign in)'
+                    : 'Not configured'}
+              </strong>
               <br />
               Gemini AI: <strong>Placeholder</strong>
             </p>

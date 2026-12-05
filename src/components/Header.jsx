@@ -1,4 +1,4 @@
-import { Menu, Plus, RotateCcw, Trash } from 'lucide-react';
+import { Menu, Plus, RotateCcw, Trash, LogIn, LogOut } from 'lucide-react';
 
 const TAB_TITLES = {
   dashboard: {
@@ -30,6 +30,10 @@ export default function Header({
   isDemoMode,
   onClearDemoData,
   onLoadDemoData,
+  user,
+  isSupabaseConfigured,
+  onOpenAuthModal,
+  onSignOut,
 }) {
   const current = TAB_TITLES[activeTab] || TAB_TITLES.dashboard;
 
@@ -51,26 +55,53 @@ export default function Header({
       </div>
 
       <div className="topbar-actions">
-        {isDemoMode ? (
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={onClearDemoData}
-            title="Clear temporary demo data and start with an empty workspace"
-          >
-            <Trash size={14} />
-            <span>Clear Demo Data</span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={onLoadDemoData}
-            title="Load temporary demo preview data"
-          >
-            <RotateCcw size={14} />
-            <span>Load Demo Data</span>
-          </button>
+        {!user && (
+          <>
+            {isDemoMode ? (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={onClearDemoData}
+                title="Clear temporary demo data and start with an empty workspace"
+              >
+                <Trash size={14} />
+                <span>Clear Demo Data</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={onLoadDemoData}
+                title="Load temporary demo preview data"
+              >
+                <RotateCcw size={14} />
+                <span>Load Demo Data</span>
+              </button>
+            )}
+          </>
+        )}
+
+        {isSupabaseConfigured && (
+          user ? (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={onSignOut}
+              title={`Signed in as ${user.email}`}
+            >
+              <LogOut size={14} />
+              <span>Sign Out</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={onOpenAuthModal}
+            >
+              <LogIn size={14} />
+              <span>Sign In</span>
+            </button>
+          )
         )}
 
         <button
